@@ -1,0 +1,28 @@
+site_name: rakucho (サンチョ / 3cho) — Tài liệu dự án
+site_description: クラウド法定三帳簿 — SaaS quản lý 3 sổ HR pháp định của Nhật (勤怠・賃金・労働者名簿)
+docs_dir: docs
+theme:
+  name: readthedocs
+
+markdown_extensions:
+  - fenced_code
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - https://unpkg.com/mermaid@10/dist/mermaid.min.js
+  - javascripts/mermaid-init.js
+
+nav:
+  - Trang chủ: index.md
+  - Tính năng:
+      - Tổng quan hệ thống: domains/overview.md
+      - Kiến trúc & Hạ tầng: domains/architecture-infrastructure.md
+      - Multi-tenant & Xác thực (Cognito): domains/tenancy-authentication.md
+      - "勤怠台帳 — Sổ chấm công": domains/attendance-ledger.md
+      - "賃金台帳 — Sổ lương": domains/wage-ledger.md
+      - "労働者名簿 — Sổ danh bạ lao động": domains/employee-roster.md
+      - Quản trị & Dữ liệu tham chiếu: domains/admin-reference-data.md
+      - Xóa tài khoản (Serverless Lambda): domains/account-deletion.md

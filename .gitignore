@@ -1,0 +1,41 @@
+# === Claude Code runtime state tạo nhầm trong project ===
+# Thư mục "~" literal (do ~ bị resolve thành cwd thay vì $HOME) — chứa
+# session/history/cache của Claude Code, KHÔNG phải file dự án.
+/~/
+.claude-work/
+
+# === MkDocs ===
+# Site tĩnh build ra — sinh lại bằng `mkdocs build`, không commit
+site/
+
+# === understand-anything build artifacts (nặng, không cần chia sẻ) ===
+**/.understand-anything/intermediate/
+**/.understand-anything/tmp/
+**/.understand-anything/.trash-*/
+
+# === Source repositories (mỗi repo có .git riêng) ===
+# AI_AGENT_TaskSolution là repo "vỏ" AI-agent; không tái commit source 2 repo.
+# Bỏ dòng dưới nếu muốn track chúng như submodule/nội dung.
+repositories/
+
+# === Python / virtualenv (khi cài mkdocs bằng venv) ===
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# === Node ===
+node_modules/
+
+# === OS / editor ===
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# === Secrets — tuyệt đối không commit (POLICIES §3.5) ===
+.env
+.env.*
+!.env.example
+*.local.md
