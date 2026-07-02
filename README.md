@@ -15,7 +15,9 @@ AI_AGENT_TaskSolution/
 ├── README.md                   ← File này
 ├── mkdocs.yml                  ← Cấu hình site tài liệu (MkDocs + Mermaid)
 ├── knowledge/
-│   └── semantic-query.mjs      ← Query knowledge graph (đa-repo, qua --repo)
+│   ├── semantic-query.mjs      ← Query knowledge graph (đa-repo, qua --repo)
+│   ├── refresh-graph.mjs       ← Check/sync graph (đóng dấu commit, tránh stale)
+│   └── graph-freshness.mjs     ← Logic freshness dùng chung (2 script trên)
 ├── guideline/
 │   └── How_to_run_doc.md       ← Cách build & chạy tài liệu MkDocs
 ├── .claude/
@@ -23,6 +25,7 @@ AI_AGENT_TaskSolution/
 │   │   ├── rakucho-knowledge-graph.json          ← Graph rakucho (understand-anything)
 │   │   └── shacho-no-komon-knowledge-graph.json  ← (sinh sau khi chạy plugin cho repo này)
 │   ├── agents/
+│   │   ├── pm-agent.md         ← PM persona (điều phối cả pipeline — 1 điểm vào)
 │   │   ├── ba-agent.md         ← BA persona
 │   │   ├── techlead-agent.md   ← Techlead persona
 │   │   ├── dev-agent.md        ← Dev persona
@@ -50,12 +53,14 @@ AI_AGENT_TaskSolution/
 
 ---
 
-## 4 AI Agents
+## 4 AI Agents (+ 1 orchestrator)
 
 Pipeline: **BA → Techlead → Dev → QA**, mỗi bước có gate người dùng duyệt trước khi qua bước tiếp theo.
+Muốn chạy cả pipeline bằng 1 lệnh thay vì gọi tay từng persona → dùng **PM Agent** (điều phối, vẫn giữ nguyên các gate).
 
 | Agent | Dùng khi | Skill | Input | Output |
 |---|---|---|---|---|
+| **PM** | Muốn chạy cả pipeline từ 1 điểm vào | (điều phối) | Mô tả yêu cầu + repo | Điều phối BA→Techlead→Dev→QA |
 | BA | Có yêu cầu tính năng mới | `business-analyst` | Mô tả yêu cầu (lời) | `SPEC.md` |
 | Techlead | SPEC.md đã được duyệt | `task-decomposition` | `SPEC.md` | `tasks/task-N.md` |
 | Dev | Có task-N.md (hoặc SPEC.md) | `laravel-stack-conventions` | `task-N.md` | Source code + test |
@@ -66,6 +71,8 @@ Gọi agent bằng ngôn ngữ tự nhiên ("Bạn là ... Agent, ...") — mọ
 ### Cách gọi từng agent
 
 ```
+Bạn là PM Agent. [Mô tả yêu cầu] — repo: rakucho | shacho-no-komon   # chạy cả pipeline, dừng xin duyệt mỗi bước
+
 Bạn là BA Agent. [Mô tả yêu cầu — nói rõ thuộc repo rakucho hay shacho-no-komon nếu biết]
 
 Bạn là Techlead Agent. Đọc SPEC.md và tạo task: docs/features/<feature-slug>/SPEC.md
@@ -114,6 +121,22 @@ Hướng dẫn chi tiết (cài đặt, cổng, thêm trang, xử lý lỗi): [`
    → Dev fix        → DONE ✅
    → QA re-test
 ```
+
+Sơ đồ trên là pipeline khi **gọi tay từng persona**. Muốn chạy cả chuỗi từ 1 điểm vào → dùng **PM Agent** (bên dưới).
+
+---
+
+## PM Agent Flow (điều phối 1 điểm vào)
+
+User mô tả yêu cầu **1 lần**, PM tự chạy 4 bước và **dừng xin user duyệt sau mỗi bước**.
+
+```
+PM Agent  →  BA  →  ✋duyệt  →  Techlead  →  ✋duyệt  →  Dev  →  ✋duyệt  →  QA  →  ✅
+                                                          ▲                    │
+                                                          └──── có bug ────────┘
+```
+
+PM chỉ **điều phối** (không tự viết SPEC/task/code — chỉ Dev sửa source). Có thể vào giữa nếu đã có sẵn SPEC/tasks.
 
 ---
 

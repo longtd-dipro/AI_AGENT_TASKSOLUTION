@@ -17,6 +17,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { checkFreshness, freshnessWarning } from './graph-freshness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -43,6 +44,14 @@ if (!fs.existsSync(GRAPH_PATH)) {
   console.error(`Chưa có knowledge graph cho repo "${repo}" tại: ${GRAPH_PATH}`);
   console.error(`→ Chạy plugin understand-anything cho repositories/${repo}/ trước, rồi copy graph vào .claude/context/.`);
   process.exit(1);
+}
+
+// Cảnh báo (không chặn) nếu graph có thể đã cũ hơn code repo. Tắt bằng --no-freshness.
+if (!args.includes('--no-freshness')) {
+  try {
+    const w = freshnessWarning(checkFreshness(path.resolve(__dirname, '..'), repo));
+    if (w) console.error(w);
+  } catch { /* freshness là best-effort — không được làm hỏng query */ }
 }
 
 const graph = JSON.parse(fs.readFileSync(GRAPH_PATH, 'utf8'));
